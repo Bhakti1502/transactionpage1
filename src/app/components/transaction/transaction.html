@@ -1,0 +1,151 @@
+<app-sidebar></app-sidebar>
+<div class="main">
+<div class="container">
+
+<h2>Accounting Transactions</h2>
+
+<form [formGroup]="form">
+
+<!-- ================= GENERAL INFO ================= -->
+
+<div class="block">
+<h3>General Information</h3>
+
+<div class="row">
+
+<div>
+<label>Entry Number</label>
+<input formControlName="entryNumber">
+</div>
+
+<div>
+<label>Transaction Date *</label>
+<input type="date" formControlName="transactionDate">
+</div>
+
+<div>
+<label>Transaction Type</label>
+<input formControlName="transactionType">
+</div>
+
+<div>
+<label>Concept *</label>
+<textarea formControlName="concept"></textarea>
+</div>
+
+<div>
+<label>Currency *</label>
+<select formControlName="currency">
+<option>Pesos</option>
+<option>USD</option>
+</select>
+</div>
+
+<div>
+<label>Exchange Rate *</label>
+<input type="number" step="0.0001" formControlName="exchangeRate">
+</div>
+
+<div>
+<label>Reference</label>
+<input formControlName="reference">
+</div>
+
+<div>
+<label>Total Debits</label>
+<input formControlName="totalDebits">
+</div>
+
+<div>
+<label>Total Credits</label>
+<input formControlName="totalCredits">
+</div>
+
+</div>
+</div>
+
+<!-- ================= TRANSACTIONS ================= -->
+
+<div class="block">
+
+<h3>Transactions</h3>
+
+<div class="row">
+
+<div class="account-box">
+
+<input placeholder="Account Code"
+formControlName="accountCode">
+
+<button type="button"
+(click)="openAccountModal()">
+
+🔍
+
+</button>
+
+</div>
+<input placeholder="Description" formControlName="description">
+
+<select formControlName="origin">
+<option value="D">Debit</option>
+<option value="C">Credit</option>
+</select>
+
+<input type="number" formControlName="amount">
+
+<button type="button" (click)="addLine()">Add</button>
+
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Account</th>
+<th>Description</th>
+<th>Origin</th>
+<th>Amount</th>
+<th></th>
+</tr>
+</thead>
+
+<tbody formArrayName="transactions">
+<tr *ngFor="let t of transactions.controls; let i=index" [formGroupName]="i">
+<td>{{t.get('accountCode')?.value}}</td>
+<td>{{t.get('description')?.value}}</td>
+<td>{{t.get('origin')?.value}}</td>
+<td>{{t.get('amount')?.value}}</td>
+<td>
+<button type="button" (click)="deleteLine(i)">Delete</button>
+</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+
+<!-- ================= STATUS ================= -->
+
+<div class="status">
+
+<div class="warning" *ngIf="difference !== 0">
+⚠ Debits and Credits Do Not Match, Difference {{difference}}
+</div>
+
+<div class="success" *ngIf="difference === 0 && transactions.length > 0">
+✔ Balanced
+</div>
+
+</div>
+
+<div class="buttons">
+<button type="button">Back</button>
+<button type="button" (click)="save()" [disabled]="difference !== 0">Save</button>
+<button type="button" (click)="deleteTransaction()">
+Delete
+</button>
+</div>
+
+</form>
+
+</div>
